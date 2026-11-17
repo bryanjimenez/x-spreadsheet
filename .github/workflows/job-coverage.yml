@@ -8,11 +8,8 @@ on:
       - main
 
 jobs:
-  test:
-    uses: ./.github/workflows/job-test.yml
 
   coverage:
-    needs: test
     environment: ci
     runs-on: ubuntu-latest
     steps:
@@ -24,11 +21,17 @@ jobs:
 
       - run: npm ci
 
-      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 #actions/download-artifact@v8
-        with:
-          name: nyc_coverage
-          path: nyc_coverage
-
-      - name: Check coverage
-        run: npx nyc report -t nyc_coverage --reporter text 2> >(xargs -L 1 echo "::warning::")
+      - name: Coverage
+        run: |
+          NO_COLOR=true node --test --test-reporter=spec --test-reporter-destination=./coverage-report.txt --experimental-test-coverage ./test/*.ts ./test/**/*.ts
+          echo "# Coverage Summary" >> ./c-summary.txt
+          grep -E "file .*" ./coverage-report.txt | tr -d "ℹ" | xargs sh -c 'echo "|$@|"' sh >> ./c-summary.txt
+          echo "|---|---|---|---|---|" >> ./c-summary.txt
+          grep -E "files .*" ./coverage-report.txt | tr -d "ℹ" | xargs sh -c 'echo "|$@|"' sh >> ./c-summary.txt
+          cat ./c-summary.txt >> "$GITHUB_STEP_SUMMARY"
         continue-on-error: true
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #actions/upload-artifact@v7
+        with: 
+          name: coverage-report
+          path: ./coverage-report.txt
