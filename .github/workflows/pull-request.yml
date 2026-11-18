@@ -1,4 +1,4 @@
-name: Publish to npmjs
+name: PR Tests
 permissions: {}
 
 on: 
