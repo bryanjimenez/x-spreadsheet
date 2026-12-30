@@ -1,7 +1,6 @@
 import rspack from "@rspack/core";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import LicenseCheckerWebpackPlugin from "license-checker-webpack-plugin";
 
 // mimic CommonJS variables -- not needed if using CommonJS
 const __filename = fileURLToPath(import.meta.url);
@@ -91,9 +90,6 @@ export default function rspackConfig(
       new rspack.HtmlRspackPlugin({
         template: "./index.html",
         title: "x-spreadsheet",
-      }),
-      new LicenseCheckerWebpackPlugin({
-        outputFilename: "ThirdPartyNotice.txt",
       }),
       new rspack.ProgressPlugin({}),
     ].filter(Boolean),
